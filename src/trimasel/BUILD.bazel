@@ -1,0 +1,14 @@
+# TRIMASEL helpers built from this fork. See mozc_launcher_main.cc.
+
+load("//:build_defs.bzl", "mozc_cc_binary")
+
+package(default_visibility = ["//visibility:private"])
+
+mozc_cc_binary(
+    name = "trimasel_mozc_launcher",
+    srcs = ["mozc_launcher_main.cc"],
+    target_compatible_with = ["@platforms//os:windows"],
+    deps = [
+        "//base/win32:win_sandbox",
+    ],
+)
