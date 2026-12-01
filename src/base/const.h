@@ -100,8 +100,9 @@ inline constexpr wchar_t kElevatedProcessDisabledKey[] =
 #else   // !GOOGLE_JAPANESE_INPUT_BUILD
 inline constexpr char kCompanyNameInEnglish[] = "Mozc Project";
 // Use Local prefix so that modules running under AppContainer can access.
-inline constexpr char kEventPathPrefix[] = "Local\\Mozc.event.";
-inline constexpr char kMutexPathPrefix[] = "Local\\Mozc.mutex.";
+// TRIMASEL isolation: private kernel-object namespace.
+inline constexpr char kEventPathPrefix[] = "Local\\TRIMASEL.Mozc.event.";
+inline constexpr char kMutexPathPrefix[] = "Local\\TRIMASEL.Mozc.mutex.";
 inline constexpr char kMozcServerName[] = "mozc_server.exe";
 inline constexpr char kIMEFile[] = "mozc_ja.ime";
 inline constexpr char kMozcTIP32[] = "mozc_tip32.dll";
@@ -121,12 +122,13 @@ inline constexpr wchar_t kCompositionWindowClassName[] =
 inline constexpr wchar_t kIndicatorWindowClassName[] = L"MozcIndicatorWindow";
 inline constexpr wchar_t kInfolistWindowClassName[] = L"MozcInfolistWindow";
 inline constexpr wchar_t kIMEUIWndClassName[] = L"MozcUIWindow";
-inline constexpr char kIPCPrefix[] = "\\\\.\\pipe\\mozc.";
+// TRIMASEL isolation: private Named Pipe and registry namespace.
+inline constexpr char kIPCPrefix[] = "\\\\.\\pipe\\trimasel.mozc.";
 inline constexpr wchar_t kCandidateUIDescription[] = L"MozcCandidateUI";
 inline constexpr wchar_t kConfigurationDisplayname[] = L"Mozc Configuration";
-inline constexpr wchar_t kMozcRegKey[] = L"Software\\Mozc Project\\Mozc";
+inline constexpr wchar_t kMozcRegKey[] = L"Software\\TRIMASEL\\Mozc";
 inline constexpr wchar_t kElevatedProcessDisabledKey[] =
-    L"Software\\Policies\\Mozc Project\\Mozc\\Preferences";
+    L"Software\\Policies\\TRIMASEL\\Mozc\\Preferences";
 #endif  // GOOGLE_JAPANESE_INPUT_BUILD
 #elif defined(__APPLE__)
 inline constexpr char kMozcServerName[] = kProductPrefix "Converter.app";
