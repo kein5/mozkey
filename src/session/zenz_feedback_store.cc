@@ -123,23 +123,6 @@ std::wstring RedactedWidePathStats(const wchar_t* label,
 bool EnsureDirectoryExists(const std::wstring& dir);
 bool IsWritableDirectory(const std::wstring& dir);
 
-std::wstring GetUserProfileDir() {
-  wchar_t buffer[MAX_PATH] = {};
-  const DWORD n = ::GetEnvironmentVariableW(L"USERPROFILE", buffer, MAX_PATH);
-  if (n == 0 || n >= MAX_PATH) {
-    return L"";
-  }
-  return std::wstring(buffer, n);
-}
-
-std::wstring GetLocalLowAppDataDir() {
-  const std::wstring user_profile = GetUserProfileDir();
-  if (user_profile.empty()) {
-    return L"";
-  }
-  return user_profile + L"\\AppData\\LocalLow";
-}
-
 bool IsWritableDirectory(const std::wstring& dir) {
   if (dir.empty()) {
     return false;
@@ -188,13 +171,13 @@ bool IsWritableDirectory(const std::wstring& dir) {
 }
 
 std::wstring GetFeedbackDirWide() {
-  const std::wstring local_low = GetLocalLowAppDataDir();
-  if (local_low.empty()) {
-    StoreDebugOutputWide(L"LocalLow path unavailable");
+  // TRIMASEL isolation: keep Zenz feedback inside the (redirected) Mozc user
+  // profile instead of a hard-coded %USERPROFILE%\AppData\LocalLow\Mozc.
+  const std::wstring dir = Utf8ToWide(SystemUtil::GetUserProfileDirectory());
+  if (dir.empty()) {
+    StoreDebugOutputWide(L"user profile path unavailable");
     return L"";
   }
-
-  const std::wstring dir = local_low + L"\\Mozc";
 
   if (!EnsureDirectoryExists(dir)) {
     StoreDebugOutputWide(
