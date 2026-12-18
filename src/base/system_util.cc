@@ -309,8 +309,21 @@ std::string UserProfileDirectoryImpl::GetUserProfileDirectory() const {
     return FileUtil::JoinPath({MacUtil::GetCachesDirectory(), kProductPrefix});
 
 #elif defined(_WIN32)
+    // TRIMASEL isolation: an explicit profile directory wins.  The directory
+    // must be writable at Low integrity because mozc_server runs sandboxed.
+    if (const std::string override_dir =
+            Environ::GetEnv("TRIMASEL_MOZC_PROFILE_DIR");
+        !override_dir.empty()) {
+      return override_dir;
+    }
     DCHECK(SUCCEEDED(LocalAppDataDirectoryCache::GetInstance()->result()));
     std::string dir = LocalAppDataDirectoryCache::GetInstance()->path();
+    // TRIMASEL isolation: never share LocalLow\Mozc with a desktop IME.
+    dir = FileUtil::JoinPath(dir, "TRIMASEL");
+    if (absl::Status s = FileUtil::CreateDirectory(dir);
+        !s.ok() && !absl::IsAlreadyExists(s)) {
+      LOG(ERROR) << s;
+    }
 
 #ifdef GOOGLE_JAPANESE_INPUT_BUILD
     dir = FileUtil::JoinPath(dir, kCompanyNameInEnglish);
@@ -492,6 +505,18 @@ std::string SystemUtil::GetServerDirectory() {
   }
 
 #ifdef _WIN32
+  // TRIMASEL isolation: portable layout.  Resolve sibling binaries from the
+  // directory of the running executable, never from the desktop IME's TIP
+  // registration (HKLM) or %ProgramFiles(x86)%.
+  {
+    std::wstring module_path(32768, L'\0');
+    const DWORD len = ::GetModuleFileNameW(
+        nullptr, module_path.data(), static_cast<DWORD>(module_path.size()));
+    if (len > 0 && len < module_path.size()) {
+      module_path.resize(len);
+      return FileUtil::Dirname(win32::WideToUtf8(module_path));
+    }
+  }
   const std::string install_dir_from_registry = GetMozcInstallDirFromRegistry();
   if (!install_dir_from_registry.empty()) {
     return install_dir_from_registry;

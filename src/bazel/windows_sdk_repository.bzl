@@ -70,6 +70,12 @@ def _read_reg_key(repository_ctx, reg_binary, reg_key, reg_value):
 def _find_winsdk_path_and_ver(repository_ctx):
     """Find the Windows SDK path and its latest version."""
 
+    # TRIMASEL V2 (build-only): allow a portable Windows SDK without registry.
+    env_dir = _get_path_env_var(repository_ctx, "MOZC_WINSDK_DIR")
+    env_ver = repository_ctx.getenv("MOZC_WINSDK_VER")
+    if env_dir and env_ver and repository_ctx.path(env_dir + "/bin/" + env_ver).exists:
+        return (env_dir, env_ver)
+
     reg_binary = _get_path_env_var(repository_ctx, "SYSTEMROOT") + r"\system32\reg.exe"
     reg_roots = [
         r"HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node",
@@ -157,5 +163,5 @@ windows_sdk_repository = repository_rule(
     implementation = _windows_sdk_impl,
     configure = True,
     local = True,
-    environ = ["SYSTEMROOT"],
+    environ = ["SYSTEMROOT", "MOZC_WINSDK_DIR", "MOZC_WINSDK_VER"],
 )
